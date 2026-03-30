@@ -22,7 +22,18 @@ let lockBoard = false;
 
 */
 function initGame() {
-    // Write your code here
+    document.getElementById('game-board').innerHTML = '';
+
+    // Add pairs of each symbol to the cards array and shuffle it
+    cards = [];
+    for(i = 0; i < symbols.length; i++) {
+        cards.push(symbols[i]);
+        cards.push(symbols[i]);
+    }
+    shuffleArray(cards);
+    for(const card of cards) {
+        createCard(card);
+    }
 
     document.getElementById('restart-btn').addEventListener('click', initGame);
 }
@@ -34,21 +45,36 @@ function initGame() {
     Also make sure to add the event listener with the 'flipCard' function
 */
 function createCard(symbol) {
-    // Write your code here
+    let card = document.createElement('div');
+    card.classList.add('card');
+    card.dataset.symbol = symbol;
+    document.getElementById('game-board').appendChild(card);
+    card.addEventListener('click', () => flipCard(card));
 }
 
 /*
     This function will handle all the logic for flipping the card. You can check if a variable doesn't
     have a value attached to it or is null by doing if (variable === null) {} or if (variable == null) {} or  if (!variable){}
-    If a card get's flipped, add the 'flipped' css class and also display the symbol. 
+    If a card gets flipped, add the 'flipped' css class and also display the symbol. 
     Also, if this is the first card you picked, then set the firstCard variable to the card you just picked.
     If it's the second, then set the secondCard variable to it. Also, if that's the second card, then you 
     want to check for a match using the checkForMatch() function. 
 */
 function flipCard(card) {
     // If the board is supposed to be locked or you picked the same card you already picked
-    if (lockBoard || card === firstCard) return;
-    // Write your code here
+    if (lockBoard || card === firstCard){
+        return;
+    }
+    if(!firstCard) {
+        firstCard = card;
+        card.classList.add('flipped');
+        card.innerHTML = card.dataset.symbol;
+    } else if(!secondCard) {
+        secondCard = card;
+        card.classList.add('flipped');
+        card.innerHTML = card.dataset.symbol;
+        checkForMatch();
+    }
 }
 
 /* 
@@ -57,7 +83,14 @@ function flipCard(card) {
     Otherwise, you should unflip the card and continue playing normally.
 */
 function checkForMatch() {
-    // Write your code here
+   if(firstCard.dataset.symbol === secondCard.dataset.symbol) {
+        // i want it to reset the board by setting both cards to null and then unflip the cards
+        cards.pop(firstCard);
+        cards.pop(secondCard);
+        disableCards();
+   } else {
+        unflipCards();
+   }
 }
 
 /* 
@@ -66,7 +99,9 @@ function checkForMatch() {
     to reset the firstCard, secondCard, and lockBoard variables. (That's been written for you already)
 */
 function disableCards() {
-    // Write your code here
+    firstCard.classList.add('matched');
+    secondCard.classList.add('matched');
+    resetBoard();
 }
  
 /* ---------------------  Everything under has already been done for you -------------------------- */
